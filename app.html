@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mood Playlist Generator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #1a1a1a;
+      color: #f0f0f0;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background-color: #222;
+      text-align: center;
+      padding: 40px 20px;
+      border-bottom: 3px solid #7c5cbf;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      color: #a78bfa;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: #aaa;
+      font-size: 1rem;
+    }
+
+    .container {
+      max-width: 650px;
+      margin: 0 auto;
+      padding: 36px 20px 60px;
+    }
+
+    .section-label {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #888;
+      margin-bottom: 12px;
+    }
+
+    /* MOOD BUTTONS */
+    .mood-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 32px;
+    }
+
+    .mood-btn {
+      background-color: #2a2a2a;
+      border: 2px solid #444;
+      border-radius: 8px;
+      padding: 14px 8px;
+      text-align: center;
+      cursor: pointer;
+      color: #f0f0f0;
+      font-family: Arial, sans-serif;
+      font-size: 0.88rem;
+      transition: border-color 0.2s;
+    }
+
+    .mood-btn:hover {
+      border-color: #a78bfa;
+    }
+
+    .mood-btn.selected {
+      border-color: #a78bfa;
+      background-color: #2e1f5e;
+      color: #a78bfa;
+    }
+
+    .mood-btn .emoji {
+      display: block;
+      font-size: 1.5rem;
+      margin-bottom: 5px;
+    }
+
+    /* GENERATE BUTTON */
+    .generate-btn {
+      width: 100%;
+      padding: 14px;
+      background-color: #7c5cbf;
+      border: none;
+      border-radius: 8px;
+      color: white;
+      font-size: 1rem;
+      font-weight: bold;
+      font-family: Arial, sans-serif;
+      cursor: pointer;
+      margin-bottom: 28px;
+    }
+
+    .generate-btn:hover {
+      background-color: #6a4aad;
+    }
+
+    /* ERROR */
+    .error-box {
+      background-color: #3a1a1a;
+      border: 1px solid #f87171;
+      border-radius: 6px;
+      padding: 12px 16px;
+      color: #f87171;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    /* PLAYLIST */
+    .playlist {
+      display: none;
+    }
+
+    .playlist-header {
+      background-color: #2a2a2a;
+      border: 1px solid #444;
+      border-radius: 8px 8px 0 0;
+      padding: 20px;
+      border-bottom: 1px solid #444;
+    }
+
+    .playlist-header h3 {
+      color: #a78bfa;
+      font-size: 1.2rem;
+      margin: 0 0 6px 0;
+    }
+
+    .playlist-header p {
+      color: #888;
+      font-size: 0.9rem;
+      margin: 0;
+    }
+
+    .track-list {
+      background-color: #2a2a2a;
+      border: 1px solid #444;
+      border-top: none;
+      border-radius: 0 0 8px 8px;
+    }
+
+    .track {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 20px;
+      border-bottom: 1px solid #333;
+    }
+
+    .track:last-child {
+      border-bottom: none;
+    }
+
+    .track:hover {
+      background-color: #333;
+    }
+
+    .track-num {
+      color: #666;
+      font-size: 0.82rem;
+      width: 16px;
+      flex-shrink: 0;
+    }
+
+    .track-info {
+      flex: 1;
+    }
+
+    .track-title {
+      font-weight: bold;
+      font-size: 0.93rem;
+    }
+
+    .track-artist {
+      color: #888;
+      font-size: 0.82rem;
+      margin-top: 2px;
+    }
+
+    .track-vibe {
+      font-size: 0.75rem;
+      color: #a78bfa;
+      background-color: #2e1f5e;
+      padding: 3px 10px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+
+    /* RESET BUTTON */
+    .reset-btn {
+      width: 100%;
+      padding: 12px;
+      background-color: transparent;
+      border: 2px solid #7c5cbf;
+      border-radius: 8px;
+      color: #a78bfa;
+      font-family: Arial, sans-serif;
+      font-size: 0.88rem;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 12px;
+      display: none;
+    }
+
+    .reset-btn:hover {
+      background-color: #2e1f5e;
+    }
+
+    /* BACK LINKS */
+    .back-links {
+      text-align: center;
+      margin-top: 40px;
+    }
+
+    .back-links a {
+      color: #888;
+      text-decoration: none;
+      font-size: 0.85rem;
+      margin: 0 10px;
+    }
+
+    .back-links a:hover {
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🎵 Mood Playlist Generator</h1>
+    <p>Pick a mood and get a playlist to match.</p>
+  </header>
+
+  <div class="container">
+
+    <div class="section-label">Pick your mood</div>
+    <div class="mood-grid">
+      <button class="mood-btn" data-mood="Happy"><span class="emoji">😄</span>Happy</button>
+      <button class="mood-btn" data-mood="Sad"><span class="emoji">😢</span>Sad</button>
+      <button class="mood-btn" data-mood="Hype"><span class="emoji">🔥</span>Hype</button>
+      <button class="mood-btn" data-mood="Chill"><span class="emoji">😌</span>Chill</button>
+      <button class="mood-btn" data-mood="Romantic"><span class="emoji">💕</span>Romantic</button>
+      <button class="mood-btn" data-mood="Focused"><span class="emoji">🎯</span>Focused</button>
+      <button class="mood-btn" data-mood="Nostalgic"><span class="emoji">🌅</span>Nostalgic</button>
+      <button class="mood-btn" data-mood="Angry"><span class="emoji">😤</span>Angry</button>
+      <button class="mood-btn" data-mood="Heartbroken"><span class="emoji">💔</span>Heartbroken</button>
+      <button class="mood-btn" data-mood="Adventurous"><span class="emoji">🌍</span>Adventurous</button>
+      <button class="mood-btn" data-mood="Anxious"><span class="emoji">😰</span>Anxious</button>
+      <button class="mood-btn" data-mood="Empowered"><span class="emoji">💪</span>Empowered</button>
+    </div>
+
+    <div class="error-box" id="errorBox"></div>
+
+    <button class="generate-btn" onclick="generatePlaylist()">Generate Playlist</button>
+
+    <div class="playlist" id="playlistOutput">
+      <div class="playlist-header">
+        <h3 id="playlistName"></h3>
+        <p id="playlistDesc"></p>
+      </div>
+      <div class="track-list" id="trackList"></div>
+    </div>
+
+    <button class="reset-btn" id="resetBtn" onclick="resetPlaylist()">
+      Try Another Mood
+    </button>
+
+    <div class="back-links">
+      <a href="scratch.html">← Brazil Page</a>
+      <a href="index.html">Main Site</a>
+    </div>
+
+  </div>
+
+  <script>
+    var selectedMood = null;
+
+    var playlists = {
+      Happy: {
+        name: "Good Vibes ☀️",
+        desc: "Pure happiness in playlist form.",
+        tracks: [
+          { title: "Happy", artist: "Pharrell Williams", vibe: "feel good" },
+          { title: "Can't Stop the Feeling", artist: "Justin Timberlake", vibe: "pure joy" },
+          { title: "Uptown Funk", artist: "Mark Ronson ft. Bruno Mars", vibe: "dance" },
+          { title: "Good as Hell", artist: "Lizzo", vibe: "confidence" },
+          { title: "Walking on Sunshine", artist: "Katrina & The Waves", vibe: "classic" },
+          { title: "Best Day of My Life", artist: "American Authors", vibe: "carefree" },
+          { title: "Shake It Off", artist: "Taylor Swift", vibe: "lighthearted" },
+          { title: "I Gotta Feeling", artist: "Black Eyed Peas", vibe: "party" },
+          { title: "September", artist: "Earth Wind & Fire", vibe: "timeless" },
+          { title: "Levitating", artist: "Dua Lipa", vibe: "bright pop" }
+        ]
+      },
+      Sad: {
+        name: "Feel It All 🌧️",
+        desc: "Sometimes you just need to sit with it.",
+        tracks: [
+          { title: "Someone Like You", artist: "Adele", vibe: "deep feels" },
+          { title: "Skinny Love", artist: "Bon Iver", vibe: "raw" },
+          { title: "Liability", artist: "Lorde", vibe: "lonely" },
+          { title: "Fix You", artist: "Coldplay", vibe: "gentle" },
+          { title: "When the Party's Over", artist: "Billie Eilish", vibe: "soft" },
+          { title: "The Night We Met", artist: "Lord Huron", vibe: "bittersweet" },
+          { title: "Let Her Go", artist: "Passenger", vibe: "regret" },
+          { title: "Hurt", artist: "Johnny Cash", vibe: "haunting" },
+          { title: "All I Want", artist: "Kodaline", vibe: "empty" },
+          { title: "Slow Burn", artist: "Kacey Musgraves", vibe: "healing" }
+        ]
+      },
+      Hype: {
+        name: "Full Send 🔥",
+        desc: "Maximum energy. Let's go.",
+        tracks: [
+          { title: "HUMBLE.", artist: "Kendrick Lamar", vibe: "hard" },
+          { title: "Lose Yourself", artist: "Eminem", vibe: "locked in" },
+          { title: "Thunderstruck", artist: "AC/DC", vibe: "power" },
+          { title: "All I Do Is Win", artist: "DJ Khaled", vibe: "winning" },
+          { title: "Till I Collapse", artist: "Eminem", vibe: "unstoppable" },
+          { title: "Sicko Mode", artist: "Travis Scott", vibe: "heat" },
+          { title: "Power", artist: "Kanye West", vibe: "epic" },
+          { title: "Eye of the Tiger", artist: "Survivor", vibe: "classic" },
+          { title: "Stronger", artist: "Kanye West", vibe: "relentless" },
+          { title: "Started From the Bottom", artist: "Drake", vibe: "motivated" }
+        ]
+      },
+      Chill: {
+        name: "Easy Does It 😌",
+        desc: "Slow down and breathe.",
+        tracks: [
+          { title: "Banana Pancakes", artist: "Jack Johnson", vibe: "lazy" },
+          { title: "Redbone", artist: "Childish Gambino", vibe: "smooth" },
+          { title: "Budapest", artist: "George Ezra", vibe: "easy" },
+          { title: "Electric Feel", artist: "MGMT", vibe: "mellow" },
+          { title: "Holocene", artist: "Bon Iver", vibe: "peaceful" },
+          { title: "Coffee", artist: "beabadoobee", vibe: "soft indie" },
+          { title: "Bloom", artist: "The Paper Kites", vibe: "gentle" },
+          { title: "Feels Like Summer", artist: "Childish Gambino", vibe: "warm" },
+          { title: "Sunset Lover", artist: "Petit Biscuit", vibe: "dreamy" },
+          { title: "Re: Stacks", artist: "Bon Iver", vibe: "floating" }
+        ]
+      },
+      Romantic: {
+        name: "Love Language 💕",
+        desc: "For when someone is on your mind.",
+        tracks: [
+          { title: "Perfect", artist: "Ed Sheeran", vibe: "pure love" },
+          { title: "All of Me", artist: "John Legend", vibe: "devoted" },
+          { title: "Thinking Out Loud", artist: "Ed Sheeran", vibe: "tender" },
+          { title: "Make You Feel My Love", artist: "Adele", vibe: "deep" },
+          { title: "Can't Help Falling in Love", artist: "Elvis Presley", vibe: "timeless" },
+          { title: "Lucky", artist: "Jason Mraz ft. Colbie Caillat", vibe: "sweet" },
+          { title: "Lover", artist: "Taylor Swift", vibe: "dreamy" },
+          { title: "Better Together", artist: "Jack Johnson", vibe: "warm" },
+          { title: "At Last", artist: "Etta James", vibe: "classic" },
+          { title: "You Are the Best Thing", artist: "Ray LaMontagne", vibe: "soulful" }
+        ]
+      },
+      Focused: {
+        name: "Deep Work 🎯",
+        desc: "Just you and the task.",
+        tracks: [
+          { title: "Experience", artist: "Ludovico Einaudi", vibe: "flow" },
+          { title: "Intro", artist: "The xx", vibe: "minimal" },
+          { title: "Time", artist: "Hans Zimmer", vibe: "epic" },
+          { title: "Divenire", artist: "Ludovico Einaudi", vibe: "focus" },
+          { title: "Crystalised", artist: "The xx", vibe: "calm" },
+          { title: "On & On", artist: "Erykah Badu", vibe: "smooth" },
+          { title: "Teardrop", artist: "Massive Attack", vibe: "hypnotic" },
+          { title: "Breathe", artist: "Telepopmusik", vibe: "steady" },
+          { title: "Comptine d'un autre ete", artist: "Yann Tiersen", vibe: "quiet" },
+          { title: "Re: Stacks", artist: "Bon Iver", vibe: "deep" }
+        ]
+      },
+      Nostalgic: {
+        name: "Take Me Back 🌅",
+        desc: "Warm, golden, bittersweet.",
+        tracks: [
+          { title: "Summer of 69", artist: "Bryan Adams", vibe: "classic" },
+          { title: "Fast Car", artist: "Tracy Chapman", vibe: "longing" },
+          { title: "Good Riddance", artist: "Green Day", vibe: "memory" },
+          { title: "Wonderwall", artist: "Oasis", vibe: "90s" },
+          { title: "Mr. Brightside", artist: "The Killers", vibe: "2000s" },
+          { title: "Iris", artist: "Goo Goo Dolls", vibe: "emotional" },
+          { title: "Semi-Charmed Life", artist: "Third Eye Blind", vibe: "sunny" },
+          { title: "1979", artist: "Smashing Pumpkins", vibe: "throwback" },
+          { title: "Glycerine", artist: "Bush", vibe: "hazy" },
+          { title: "Drops of Jupiter", artist: "Train", vibe: "reflective" }
+        ]
+      },
+      Angry: {
+        name: "Let It Out 😤",
+        desc: "Channel it. Use it.",
+        tracks: [
+          { title: "Break Stuff", artist: "Limp Bizkit", vibe: "release" },
+          { title: "Given Up", artist: "Linkin Park", vibe: "raw" },
+          { title: "Bulls on Parade", artist: "Rage Against the Machine", vibe: "fierce" },
+          { title: "Killing in the Name", artist: "Rage Against the Machine", vibe: "rebellious" },
+          { title: "Last Resort", artist: "Papa Roach", vibe: "edge" },
+          { title: "In the End", artist: "Linkin Park", vibe: "frustrated" },
+          { title: "Chop Suey!", artist: "System of a Down", vibe: "chaotic" },
+          { title: "Numb", artist: "Linkin Park", vibe: "fed up" },
+          { title: "Down with the Sickness", artist: "Disturbed", vibe: "intense" },
+          { title: "Welcome to the Black Parade", artist: "My Chemical Romance", vibe: "defiant" }
+        ]
+      },
+      Heartbroken: {
+        name: "Pieces 💔",
+        desc: "It hurts right now. These songs get it.",
+        tracks: [
+          { title: "drivers license", artist: "Olivia Rodrigo", vibe: "fresh wound" },
+          { title: "Too Good at Goodbyes", artist: "Sam Smith", vibe: "aftermath" },
+          { title: "Back to December", artist: "Taylor Swift", vibe: "regret" },
+          { title: "Dancing On My Own", artist: "Robyn", vibe: "moving on" },
+          { title: "What Was I Made For", artist: "Billie Eilish", vibe: "lost" },
+          { title: "All I Want", artist: "Kodaline", vibe: "empty" },
+          { title: "Exile", artist: "Taylor Swift ft. Bon Iver", vibe: "two sides" },
+          { title: "Happier", artist: "Olivia Rodrigo", vibe: "letting go" },
+          { title: "Broken", artist: "lovelytheband", vibe: "relatable" },
+          { title: "The Night We Met", artist: "Lord Huron", vibe: "bittersweet" }
+        ]
+      },
+      Adventurous: {
+        name: "Go Explore 🌍",
+        desc: "Windows down, nothing holding you back.",
+        tracks: [
+          { title: "Life is a Highway", artist: "Tom Cochrane", vibe: "road trip" },
+          { title: "On Top of the World", artist: "Imagine Dragons", vibe: "freedom" },
+          { title: "Home", artist: "Edward Sharpe", vibe: "wanderer" },
+          { title: "Dog Days Are Over", artist: "Florence + The Machine", vibe: "burst" },
+          { title: "Ho Hey", artist: "The Lumineers", vibe: "folk" },
+          { title: "Island in the Sun", artist: "Weezer", vibe: "carefree" },
+          { title: "Free Fallin", artist: "Tom Petty", vibe: "open road" },
+          { title: "Born to Run", artist: "Bruce Springsteen", vibe: "escape" },
+          { title: "Head Above Water", artist: "Avril Lavigne", vibe: "resilient" },
+          { title: "Run", artist: "Snow Patrol", vibe: "forward" }
+        ]
+      },
+      Anxious: {
+        name: "Breathe Easy 😰",
+        desc: "Slow it down. You're going to be okay.",
+        tracks: [
+          { title: "Weightless", artist: "Marconi Union", vibe: "calming" },
+          { title: "Let It Be", artist: "The Beatles", vibe: "reassuring" },
+          { title: "Breathe (2 AM)", artist: "Anna Nalick", vibe: "release" },
+          { title: "Unwritten", artist: "Natasha Bedingfield", vibe: "hopeful" },
+          { title: "I Will Survive", artist: "Gloria Gaynor", vibe: "strength" },
+          { title: "Keep Your Head Up", artist: "Ben Howard", vibe: "hope" },
+          { title: "Here Comes the Sun", artist: "The Beatles", vibe: "better days" },
+          { title: "Better Place", artist: "Rachel Platten", vibe: "comfort" },
+          { title: "3 AM", artist: "Matchbox Twenty", vibe: "restless" },
+          { title: "The Night Will Always Win", artist: "Manchester Orchestra", vibe: "surrender" }
+        ]
+      },
+      Empowered: {
+        name: "Unstoppable 💪",
+        desc: "You know your worth. Go show the world.",
+        tracks: [
+          { title: "Roar", artist: "Katy Perry", vibe: "fierce" },
+          { title: "Run the World", artist: "Beyonce", vibe: "dominant" },
+          { title: "Confident", artist: "Demi Lovato", vibe: "self assured" },
+          { title: "Fighter", artist: "Christina Aguilera", vibe: "survivor" },
+          { title: "Titanium", artist: "David Guetta ft. Sia", vibe: "invincible" },
+          { title: "This Is Me", artist: "Keala Settle", vibe: "unapologetic" },
+          { title: "Hall of Fame", artist: "The Script", vibe: "driven" },
+          { title: "Brave", artist: "Sara Bareilles", vibe: "speak up" },
+          { title: "Rise Up", artist: "Andra Day", vibe: "resilient" },
+          { title: "Woman", artist: "Little Mix", vibe: "powerful" }
+        ]
+      }
+    };
+
+    document.querySelectorAll('.mood-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.mood-btn').forEach(function(b) {
+          b.classList.remove('selected');
+        });
+        btn.classList.add('selected');
+        selectedMood = btn.dataset.mood;
+      });
+    });
+
+    function generatePlaylist() {
+      if (!selectedMood) {
+        var errorBox = document.getElementById('errorBox');
+        errorBox.textContent = 'Please pick a mood first!';
+        errorBox.style.display = 'block';
+        return;
+      }
+
+      document.getElementById('errorBox').style.display = 'none';
+
+      var data = playlists[selectedMood];
+
+      // Shuffle so it feels fresh each time
+      var shuffled = data.tracks.slice().sort(function() {
+        return Math.random() - 0.5;
+      });
+
+      document.getElementById('playlistName').textContent = data.name;
+      document.getElementById('playlistDesc').textContent = data.desc;
+
+      var trackList = document.getElementById('trackList');
+      trackList.innerHTML = '';
+
+      shuffled.forEach(function(track, index) {
+        var div = document.createElement('div');
+        div.className = 'track';
+        div.innerHTML =
+          '<div class="track-num">' + (index + 1) + '</div>' +
+          '<div class="track-info">' +
+            '<div class="track-title">' + track.title + '</div>' +
+            '<div class="track-artist">' + track.artist + '</div>' +
+          '</div>' +
+          '<div class="track-vibe">' + track.vibe + '</div>';
+        trackList.appendChild(div);
+      });
+
+      document.getElementById('playlistOutput').style.display = 'block';
+      document.getElementById('resetBtn').style.display = 'block';
+      document.getElementById('playlistOutput').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetPlaylist() {
+      document.getElementById('playlistOutput').style.display = 'none';
+      document.getElementById('resetBtn').style.display = 'none';
+      document.querySelectorAll('.mood-btn').forEach(function(b) {
+        b.classList.remove('selected');
+      });
+      selectedMood = null;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,155 @@
+/* ================================
+   scratch-style.css
+   Brazil Page — Colby Bingham
+================================ */
+
+/* BODY */
+body {
+  font-family: Arial, sans-serif;
+  background-color: #e8f5e9;
+  color: #222;
+  margin: 0;
+  padding: 0;
+}
+
+/* NAV DIV */
+#top-nav {
+  background-color: #003580;
+  padding: 12px 20px;
+  text-align: center;
+}
+
+#top-nav a {
+  color: #ffdf00;
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: bold;
+  margin: 0 12px;
+}
+
+#top-nav a:hover {
+  color: white;
+}
+
+/* HERO DIV */
+#hero {
+  background-color: #009c3b;
+  color: white;
+  text-align: center;
+  padding: 60px 20px;
+}
+
+#hero h1 {
+  font-family: Georgia, serif;
+  font-size: 3rem;
+  color: #ffdf00;
+  margin-bottom: 10px;
+}
+
+#hero p {
+  font-size: 1.1rem;
+  color: rgba(255,255,255,0.85);
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+/* MAIN CONTENT DIV */
+#main-content {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 40px 24px 60px;
+}
+
+/* HEADINGS */
+h2 {
+  font-family: Georgia, serif;
+  color: #009c3b;
+  font-size: 1.7rem;
+  border-bottom: 3px solid #ffdf00;
+  padding-bottom: 6px;
+  margin-top: 48px;
+  margin-bottom: 16px;
+}
+
+/* PARAGRAPHS */
+p {
+  font-size: 1rem;
+  line-height: 1.8;
+  color: #444;
+}
+
+/* IMAGES */
+.brazil-img {
+  width: 100%;
+  max-height: 380px;
+  object-fit: cover;
+  border: 4px solid #ffdf00;
+  margin: 16px 0 6px;
+  display: block;
+}
+
+.img-caption {
+  font-size: 0.85rem;
+  color: #888;
+  font-style: italic;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+/* LISTS */
+ol {
+  color: #333;
+  line-height: 1.9;
+  padding-left: 20px;
+}
+
+ol li {
+  margin-bottom: 8px;
+  font-size: 0.97rem;
+}
+
+ul.inner-list {
+  list-style-type: disc;
+  padding-left: 18px;
+  color: #555;
+  font-size: 0.93rem;
+  margin-top: 4px;
+}
+
+ul.inner-list li {
+  margin-bottom: 3px;
+}
+
+/* VIDEO */
+.video-container {
+  position: relative;
+  padding-bottom: 56.25%;
+  height: 0;
+  overflow: hidden;
+  border: 4px solid #009c3b;
+  margin: 16px 0 6px;
+}
+
+.video-container iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+/* FOOTER DIV */
+#page-footer {
+  background-color: #009c3b;
+  color: white;
+  text-align: center;
+  padding: 28px 20px;
+  font-size: 0.9rem;
+}
+
+#page-footer a {
+  color: #ffdf00;
+  font-weight: bold;
+  text-decoration: none;
+}
